@@ -53,15 +53,14 @@ jobs:
 
       - name: Check that the app starts
         shell: bash
-        env:
-          QT_QPA_PLATFORM: offscreen
         run: |
+          # Windows: use the real display (Qt's offscreen mode has no fonts there); elsewhere: offscreen
           case "$RUNNER_OS" in
-            Linux)   APP=apps/linux/varianview ;;
-            Windows) APP=apps/windows/varianview.exe ;;
-            macOS)   APP=apps/macos/varianview.app/Contents/MacOS/varianview ;;
+            Linux)   APP=apps/linux/varianview; RUN="timeout 180"; export QT_QPA_PLATFORM=offscreen ;;
+            Windows) APP=apps/windows/varianview.exe; RUN="timeout 180" ;;
+            macOS)   APP=apps/macos/varianview.app/Contents/MacOS/varianview; RUN=""; export QT_QPA_PLATFORM=offscreen ;;
           esac
-          "$APP" --screenshot "$PWD/startup.png" || true
+          $RUN "$APP" --screenshot "$PWD/startup.png" || true
           test -s startup.png && echo "app started and drew its window"
 
       - name: Package
