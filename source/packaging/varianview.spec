@@ -18,8 +18,10 @@ from varianview import __version__  # noqa: E402
 try:
     from PyQt6 import QtWidgets  # noqa: E402,F401
 except ImportError as err:
-    raise SystemExit(f"PyQt6 cannot be imported by {sys.executable}: {err}\n"
-                     "The app would not start. Build with a clean environment (see build_windows.bat).")
+    hint = ("Missing system libraries? Ubuntu/Debian: sudo apt install libegl1 libgl1 libxkbcommon0 libxcb-cursor0"
+            if sys.platform.startswith("linux") else
+            "Build with a clean environment (see the comments in build_windows.bat).")
+    raise SystemExit(f"PyQt6 cannot be imported by {sys.executable}: {err}\nThe app would not start. {hint}")
 
 datas = collect_data_files("varianview")
 for pkg in ("nibabel", "numpy", "pyqtgraph"):
