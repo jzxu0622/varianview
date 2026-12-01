@@ -1,0 +1,5 @@
+# runtime dependencies of varianview (the build scripts add pyinstaller and pillow)
+numpy
+PyQt6
+pyqtgraph>=0.13.4
+nibabel

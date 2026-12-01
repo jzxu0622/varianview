@@ -1,0 +1,2 @@
+varianview appears here after you run  bash build_linux.sh  (in the varianview folder) on Linux,
+or download it from https://github.com/jzxu0622/varianview/releases

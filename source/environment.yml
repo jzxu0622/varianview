@@ -1,0 +1,13 @@
+# Development environment:  conda env create -f environment.yml && conda activate varian
+# then, in this folder:     python -m varianview [folder ...]      pytest -q
+name: varian
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - -r requirements.txt
+      - pyinstaller
+      - pillow
+      - pytest

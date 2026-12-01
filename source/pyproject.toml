@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "varianview"
+version = "1.0.0"
+description = "Browse Varian/Agilent VnmrJ MRI study folders: scans, FDF images and procpar parameters"
+requires-python = ">=3.10"
+dependencies = ["numpy", "PyQt6", "pyqtgraph>=0.13.4", "nibabel"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.gui-scripts]
+varianview = "varianview.__main__:main"
+
+[tool.setuptools]
+packages = ["varianview", "varianview.gui"]
+
+[tool.setuptools.package-data]
+varianview = ["*.json", "*.svg", "*.png"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

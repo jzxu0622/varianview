@@ -1,0 +1,96 @@
+# Build the varianview apps on Linux, Windows and macOS with the repository's own build scripts,
+# check that each app starts, and (for a version tag such as v1.0.0) publish them as a GitHub Release.
+#   Release:   git tag v1.0.1 && git push origin v1.0.1
+#   Test run:  Actions tab -> "Build apps" -> Run workflow   (artifacts only, no release)
+name: Build apps
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64,   os: ubuntu-22.04 }     # older glibc: runs on most current Linux systems
+          - { name: windows-x86_64, os: windows-latest }
+          - { name: macos-arm64,    os: macos-latest }     # Apple Silicon
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build (Linux)
+        if: runner.os == 'Linux'
+        run: bash build_linux.sh
+
+      - name: Build (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call build_windows.bat < NUL
+
+      - name: Build (macOS)
+        if: runner.os == 'macOS'
+        run: bash build_macos.command < /dev/null
+
+      - name: Check that the app starts
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          case "$RUNNER_OS" in
+            Linux)   APP=apps/linux/varianview ;;
+            Windows) APP=apps/windows/varianview.exe ;;
+            macOS)   APP=apps/macos/varianview.app/Contents/MacOS/varianview ;;
+          esac
+          "$APP" --screenshot "$PWD/startup.png" || true
+          test -s startup.png && echo "app started and drew its window"
+
+      - name: Package
+        shell: bash
+        run: |
+          VER="${GITHUB_REF_NAME}"
+          [[ "$VER" == v* ]] || VER="dev"
+          mkdir -p out
+          case "$RUNNER_OS" in
+            Linux)   tar -C apps/linux -czf "out/varianview-$VER-${{ matrix.name }}.tar.gz" varianview ;;
+            Windows) (cd apps/windows && 7z a -tzip "../../out/varianview-$VER-${{ matrix.name }}.zip" varianview.exe) ;;
+            macOS)   ditto -c -k --keepParent apps/macos/varianview.app "out/varianview-$VER-${{ matrix.name }}.zip" ;;
+          esac
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: varianview-${{ matrix.name }}
+          path: |
+            out/*
+            startup.png
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sed "s/{VERSION}/${GITHUB_REF_NAME}/g" .github/release_notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" artifacts/varianview-* \
+            --title "varianview ${GITHUB_REF_NAME}" --notes-file notes.md

@@ -1,0 +1,2 @@
+varianview.app appears here after you double-click build_macos.command (in the varianview folder) on a Mac,
+or download it from https://github.com/jzxu0622/varianview/releases

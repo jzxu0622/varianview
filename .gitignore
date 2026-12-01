@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+# apps are built by the build_* scripts (or downloaded from the GitHub Releases page)
+apps/linux/varianview
+apps/windows/*.exe
+apps/macos/*.app/
+apps/macos/varianview/
+out/

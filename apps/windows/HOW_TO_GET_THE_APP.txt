@@ -1,0 +1,2 @@
+varianview.exe appears here after you double-click build_windows.bat (in the varianview folder) on Windows,
+or download it from https://github.com/jzxu0622/varianview/releases
