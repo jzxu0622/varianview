@@ -98,5 +98,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sed "s/{VERSION}/${GITHUB_REF_NAME}/g" .github/release_notes.md > notes.md
-          gh release create "$GITHUB_REF_NAME" artifacts/varianview-* \
+          mapfile -t FILES < <(find artifacts -type f -name 'varianview-*' | sort)
+          printf '%s\n' "${FILES[@]}"
+          gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
             --title "varianview ${GITHUB_REF_NAME}" --notes-file notes.md
